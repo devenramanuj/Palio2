@@ -360,16 +360,30 @@
         }
 
         function parseAndDisplayReport(text) {
-            let rawTextPart = "ઉકેલાયેલ લખાણ મળ્યું નથી.";
-            let contextPart = "સંદર્ભ વિશ્લેષણ ઉપલબ્ધ નથી.";
+    let rawTextPart = "";
+    let contextPart = "";
 
-            if(text.includes("[PART_1: RAW_TEXT]") && text.includes("[PART_2: HISTORICAL_CONTEXT]")) {
-                const parts = text.split("[PART_2: HISTORICAL_CONTEXT]");
-                rawTextPart = parts[0].replace("[PART_1: RAW_TEXT]", "").trim();
-                contextPart = parts[1].trim();
-            } else {
-                contextPart = text;
-            }
+    if(text.includes("[PART_1: RAW_TEXT]") && text.includes("[PART_2: HISTORICAL_CONTEXT]")) {
+        const parts = text.split("[PART_2: HISTORICAL_CONTEXT]");
+        rawTextPart = parts[0].replace("[PART_1: RAW_TEXT]", "").trim();
+        contextPart = parts[1].trim();
+    } else {
+        // સેફ્ટી ફીચર: જો જેમીની ટેગ લખવાનું ભૂલી જાય તો આખો જવાબ કન્ટેક્સ્ટમાં દેખાશે
+        rawTextPart = "ટેગ વગર ડાયરેક્ટ ટેક્સ્ટ જનરેટ થઈ છે. નીચે રિપોર્ટ જુઓ.";
+        contextPart = text;
+    }
+
+    editorBox.value = rawTextPart;
+
+    reportOutput.innerHTML = `
+        <h4 style='color:#38bdf8; margin-bottom:0.5rem;'>📌 ઉકેલાયેલ લખાણ (Raw Script):</h4>
+        <div style='background:#1e293b; padding:0.75rem; border-radius:6px; margin-bottom:1rem; font-family:monospace;'>
+            ${rawTextPart.replace(/\n/g, '<br>')}
+        </div>
+        <h4 style='color:#f97316; margin-bottom:0.5rem;'>🏛️ પૌરાણિક સંદર્ભ અને તારણ:</h4>
+        <div>${contextPart.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\"/g, '<strong>$1</strong>')}</div>
+    `;
+}
 
             // Sync raw text to editable editor box for user verification
             editorBox.value = rawTextPart;
